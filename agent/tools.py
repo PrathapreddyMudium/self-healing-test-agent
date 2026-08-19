@@ -2,8 +2,10 @@
 specific tool wrappers) so each one is trivially unit-testable in isolation
 from the LLM and from LangGraph.
 """
+import os
 import re
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -32,11 +34,15 @@ class RunResult:
 
 
 def run_test(test_path: str, env: dict | None = None) -> RunResult:
+    # sys.executable, not "python": the latter resolves via PATH and can pick a
+    # different interpreter than the (virtual) environment the agent runs in,
+    # which shows up as "No module named pytest".
+    child_env = {**os.environ, **(env or {})}
     proc = subprocess.run(
-        ["python", "-m", "pytest", test_path, "-v", "--tb=short"],
+        [sys.executable, "-m", "pytest", test_path, "-v", "--tb=short"],
         capture_output=True,
         text=True,
-        env=env,
+        env=child_env,
         timeout=60,
     )
     return RunResult(passed=proc.returncode == 0, stdout=proc.stdout, stderr=proc.stderr)
@@ -67,13 +73,24 @@ class DomElement:
         return f"<{self.tag} {attr_str}>{text}</{self.tag}>".strip()
 
 
+class TargetUnreachableError(RuntimeError):
+    """The app under test isn't serving on the given URL."""
+
+
 def snapshot_dom(url: str, interesting_tags=("button", "input", "form", "a", "div")) -> list[DomElement]:
     """Fetch the page and extract interactive/labelled elements as candidate
     selectors — a lightweight alternative to a full Playwright DOM dump, and
     works without a browser binary since these demo pages are static HTML.
     For JS-rendered apps, swap this for a Playwright page.content() fetch.
     """
-    resp = requests.get(url, timeout=5)
+    try:
+        resp = requests.get(url, timeout=5)
+    except requests.exceptions.RequestException as exc:
+        raise TargetUnreachableError(
+            f"Could not reach the app under test at {url} ({exc.__class__.__name__}). "
+            f"Start the demo server first, e.g.:\n"
+            f'  $env:DEMO_APP_PORT="8080"; python demo_app/serve.py'
+        ) from exc
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
 

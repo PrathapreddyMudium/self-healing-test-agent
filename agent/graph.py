@@ -57,7 +57,7 @@ class HealState(TypedDict, total=False):
 
 
 def node_run_test(state: HealState) -> HealState:
-    result = run_test(state["test_path"])
+    result = run_test(state["test_path"], env={"TARGET_URL": state["target_url"]})
     return {
         **state,
         "passed": result.passed,
@@ -124,7 +124,7 @@ def node_apply_patch(state: HealState) -> HealState:
 
 
 def node_verify_fix(state: HealState) -> HealState:
-    result = run_test(state["test_path"])
+    result = run_test(state["test_path"], env={"TARGET_URL": state["target_url"]})
     return {**state, "passed": result.passed, "error_summary": result.error_summary}
 
 
