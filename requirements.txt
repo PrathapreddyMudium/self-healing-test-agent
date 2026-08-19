@@ -1,0 +1,11 @@
+langgraph>=0.2.0
+langchain-core>=0.3.0
+langchain-openrouter==0.2.8
+python-dotenv==1.1.1
+
+playwright==1.47.0
+pytest==8.3.3
+pytest-playwright==0.5.2
+
+requests==2.32.3
+beautifulsoup4==4.12.3

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Checkout - Demo Store</title>
+</head>
+<body>
+  <main class="checkout-form">
+    <h1>Checkout</h1>
+    <form id="checkout-form">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" />
+
+      <label for="card-number">Card Number</label>
+      <input id="card-number" name="card_number" type="text" />
+
+      <button id="submit-btn" type="submit">Submit</button>
+    </form>
+    <div id="success-message" class="hidden">Order placed successfully!</div>
+  </main>
+
+  <script>
+    document.getElementById("checkout-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      document.getElementById("success-message").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
